@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glaggle Clicker</title>
+    <style>
+        /* Force a clean layout resetting any browser default margins */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* Prevents text highlighting while tapping rapidly */
+            -webkit-user-select: none;
+        }
+
+        /* Create the stark white screen centered game state */
+        body {
+            background-color: #ffffff;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Top display counter styling */
+        #counter-container {
+            position: absolute;
+            top: 5%;
+            text-align: center;
+            font-size: clamp(1.5rem, 5vw, 2.5rem); /* Dynamically scales with screens */
+            font-weight: bold;
+            color: #333333;
+        }
+
+        /* Centered game container ensuring perfect alignment on all screen aspect ratios */
+        #game-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        /* Scalable, interactive Glaggle face styling */
+        .glaggle-face {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            aspect-ratio: 1 / 1;
+            cursor: pointer;
+            transition: transform 0.05s ease-in-out;
+            -webkit-tap-highlight-color: transparent; /* Removes blue flash on mobile devices */
+        }
+
+        /* Tactile physical feedback whenever clicked or tapped */
+        .glaggle-face:active {
+            transform: scale(0.92);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="counter-container">
+        Taps: <span id="tap-count">0</span>
+    </div>
+
+    <div id="game-container">
+        <!-- SVG Glaggle asset designed for infinite scaling across HD/mobile displays -->
+        <svg class="glaggle-face" id="glaggle" viewBox="0 0 200 200" xmlns="http://w3.org">
+            <!-- Classic Yellow Base -->
+            <circle cx="100" cy="100" r="90" fill="#ffeb3b" stroke="#000000" stroke-width="8"/>
+            <!-- Left Eye -->
+            <ellipse cx="70" cy="75" rx="8" ry="18" fill="#000000"/>
+            <!-- Right Eye -->
+            <ellipse cx="130" cy="75" rx="8" ry="18" fill="#000000"/>
+            <!-- Iconic Glaggle Smile -->
+            <path d="M 55 115 A 45 45 0 0 0 145 115" fill="none" stroke="#000000" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <script>
+        // Track tap data state
+        let count = 0;
+        const countDisplay = document.getElementById('tap-count');
+        const glaggleBtn = document.getElementById('glaggle');
+
+        // Create audio controller using an open source laughter sample from the web
+        // Feel free to replace this URL string with a local 'laugh.mp3' file path if desired
+        const laughAudio = new Audio('https://google.com');
+
+        // Read previously stored score context immediately upon boot up
+        function loadSavedTaps() {
+            const savedCount = localStorage.getItem('glaggle_taps');
+            if (savedCount !== null) {
+                count = parseInt(savedCount, 10);
+                countDisplay.textContent = count;
+            }
+        }
+
+        // Commits current click context safely to user storage
+        function saveTaps() {
+            localStorage.setItem('glaggle_taps', count);
+        }
+
+        // Tap interactions handler
+        glaggleBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault(); // Stifles multi-touch zooming bugs on standard mobile screens
+            
+            // Advance state
+            count++;
+            countDisplay.textContent = count;
+            saveTaps();
+
+            // Handle clean audio triggers even during rapid clicking phases
+            laughAudio.currentTime = 0;
+            
+            // Note: Modern browsers require a user interaction to run playback. 
+            // This direct touch function cleanly bypasses that sandbox restriction.
+            laughAudio.play().catch(err => console.log("Audio play blocked or loading:", err));
+        });
+
+        // Initialize state engine
+        loadSavedTaps();
+    </script>
+</body>
+</html>
